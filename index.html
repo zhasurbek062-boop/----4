@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ky">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Компьютер компоненттери — тест (20 суроо)</title>
+  <style>
+    body{font-family: Arial, Helvetica, sans-serif; max-width:900px; margin:20px auto; padding:0 16px;}
+    h1{color:#0b5;}
+    .question{background:#f7f7f7;padding:12px;border-radius:8px;margin:12px 0}
+    .options label{display:block;margin:6px 0;cursor:pointer}
+    .wrong{border:2px solid #f88}
+    .correct{border:2px solid #8f8}
+    #result{padding:12px;background:#eef;border-radius:8px;margin-top:12px}
+    .hidden{display:none}
+    button{padding:8px 12px;font-size:16px;border-radius:6px}
+  </style>
+</head>
+<body>
+  <h1>Компьютер компоненттери — тест (20 суроо)</h1>
+  <p>Ар бир суроого бир вариант тандаңыз. Тестти тапшыргандан кийин жалпы упай жана туура эмес жооптор көрсөтүлөт.</p>
+
+  <form id="quiz">
+    <div id="questions"></div>
+    <div style="margin-top:12px">
+      <button type="submit">Тапшыруу</button>
+      <button type="button" id="restart">Кайра баштоо</button>
+    </div>
+  </form>
+
+  <div id="result" class="hidden"></div>
+
+  <script>
+    const qa = [
+      {q: 'SSD деген эмне?', a:'Түпнуска катуу диск (жазуу үчүн атайын механикалык диск)', b:'Жогорку ылдамдыктагы флеш-негизделген сактагыч', c:'Оперативдик эс тутумдун түрү', d:'Видеокартанын буферинин түрү', correct:'b'},
+      {q: 'HDD менен SSD арасындагы негизги айырма эмнеде?', a:'SSD кыйла жылуу өндүрөт', b:'HDD флеш-памятьке негизделген', c:'SSD механикалык кыймылдуу бөлүктөрү жок жана ылдамыраак', d:'HDD да ылдамырак', correct:'c'},
+      {q: 'RAM (ОЗУ) эмне үчүн колдонулат?', a:'Файлдарды узак мөөнөткө сактоо', b:'Видеосигналды чыгаруу', c:'Убакыттуу (жашоочу) маалыматты кармап туруу жана программалардын ылдам иштеши үчүн', d:'Энергияны камсыздоо', correct:'c'},
+      {q: 'CPU (процессор) кандай функцияны аткарат?', a:'Моменталдуу интернет байланышын камсыз кылат', b:'Командаларды иштетип, программа логикасын аткарат', c:'Дисплейде сүрөт түзөт', d:'Файлдарды архивдейт', correct:'b'},
+      {q: 'GPU (графикалык процессор) негизинен эмнеге жооптуу?', a:'Процессорду муздатат', b:'Графика/видео эсептөөлөрүн аткаруу', c:'Система BIOS-ын сактайт', d:'Катуу диск менен байланышты камсыздайт', correct:'b'},
+      {q: 'Motherboard (эн негизги плата) эмне үчүн керек?', a:'Системанын бардык компоненттерин туташтырып байланыш түзөт', b:'Тандалган оюндарды автоматтык орнотуп турат', c:'Интернет жөнөтүлүшүн тездетет', d:'Колдонуучуну авторизациялайт', correct:'a'},
+      {q: 'PSU (кубат булагы) эмне кылат?', a:'Компьютерге кубат берет (электр энергиясын компоненттерге тарату)', b:'Деректерди шифрлейт', c:'Экрандын жарыктыгын жөндөйт', d:'Смартфонду заряддайт', correct:'a'},
+      {q: 'Кайсы интерфейс NVMe менен байланыштуу?', a:'USB-A', b:'SATA II', c:'PCIe (M.2 NVMe)', d:'VGA', correct:'c'},
+      {q: 'SATA кабели негизинен кайсы түзүлүш үчүн колдонулат?', a:'Мышык (mouse) туташтырууда', b:'HDD жана SSD (SATA түрүндөгү) үчүн', c:'Веб-камера үчүн', d:'Процессор орнотууда', correct:'b'},
+      {q: 'M.2 түрүндөгү SSD кайсы форматта болот?', a:'DIMM', b:'M.2 (балким NVMe же SATA), кыска плата', c:'ATX', d:'PCI', correct:'b'},
+      {q: 'BIOS же UEFI эмне болуп эсептелет?', a:'Оперативдик эс тутумдун жаңы түрү', b:'Системаны баштоо учурунда конфигурациялоочу жана аппаратты инициализациялоочу программалык камсыздоо', c:'Вируска каршы программа', d:'Видеокарта драйвери', correct:'b'},
+      {q: 'Кэч (cache) процессордо эмнени жакшыртат?', a:'Узак мөөнөттүү сактоо ылдамдыгын', b:'Айрым иштетүүлөр үчүн тез арада жеткиликтүү эс тутумду берүүнү', c:'Экрандын чечилишине таасир тийгизет', d:'Колдонмолорду интернетке кошот', correct:'b'},
+      {q: 'DIMM деген эмне?', a:'Видеокартанын интерфейси', b:'ОЗУ үчүн модуль форм-факторы (desktop RAM stick)', c:'SSD форматы', d:'Коопсуздук стандарт', correct:'b'},
+      {q: 'PCIe слот негизинен кайсы компонент үчүн колдонулат?', a:'Процессорду орнотуу', b:'Видеокарта, NVMe контроллерлер жана кеңейтүү карталар үчүн', c:'Жылуулукту көзөмөлдөө', d:'Операциялык система орнотуу', correct:'b'},
+      {q: 'Thermal paste (термопаста) эмнеге колдонулат?', a:'Корпусту түзүү үчүн', b:'Процессор менен кулер ортосунда жылуулукту өткөрүүнү жакшыртуу үчүн', c:'Кабелдерди туташтыруу үчүн', d:'SSDди жылдыруу үчүн', correct:'b'},
+      {q: 'NIC (network interface card) кандайча кызмат кылат?', a:'Тышкы мониторду туташтырат', b:'Компьютерди тармакка (LAN/Wi-Fi) туташтырууну камсыз кылат', c:'Катуу диск орнотууга жардам берет', d:'Операциялык системаны жүктөйт', correct:'b'},
+      {q: 'Form factor (форм-фактор) эмнени аныктайт?', a:'Тек гана процессор өндүрүүчүсүн', b:'Плата, корпустун жана компоненттердин физикалык өлчөмү жана стандартын', c:'SSD ылдамдыгын гана', d:'Колдонмонун лицензиясын', correct:'b'},
+      {q: 'Which connector provides power to modern graphics cards?', a:'M.2', b:'SATA power', c:'PCIe power connector (6/8-pin)', d:'HDMI', correct:'c'},
+      {q: 'RAID деген эмне (куража ыкмасы)?', a:'Графикалык интерфейс', b:'Катуу дисктерди топтоо менен ышыкчылык (резерв, ылдамдык же эквивалент) камсыздоо ыкмаларынын топтому', c:'Процессордун ядросу', d:'Коопсуздук паролунун түрү', correct:'b'}
+    ];
+
+    // Кыргыз тилиндеги варианттар текст менен берилет
+    const optionsText = {
+      q1:{a:'Механикалык диск (HDD)', b:'Флеш-негизделген ылдамыраак сактагыч (SSD)', c:'Оперативдик эс тутум', d:'Графикалык карта'},
+    };
+
+    // Функция — суроолорду DOMго чыгаруу
+    const qContainer = document.getElementById('questions');
+    qa.forEach((item,index)=>{
+      const div = document.createElement('div');
+      div.className = 'question';
+      div.id = 'q'+index;
+      let html = `<strong>${index+1}. ${item.q}</strong>`;
+      html += '<div class="options">';
+      // Пайдалануучу варианттар тексттерин түздөн-түз объекттен алабыз (item.a..d)
+      html += `<label><input type="radio" name="q${index}" value="a"> ${item.a}</label>`;
+      html += `<label><input type="radio" name="q${index}" value="b"> ${item.b}</label>`;
+      html += `<label><input type="radio" name="q${index}" value="c"> ${item.c}</label>`;
+      html += `<label><input type="radio" name="q${index}" value="d"> ${item.d}</label>`;
+      html += '</div>';
+      div.innerHTML = html;
+      qContainer.appendChild(div);
+    });
+
+    document.getElementById('quiz').addEventListener('submit', function(e){
+      e.preventDefault();
+      let score = 0;
+      const wrongs = [];
+      qa.forEach((item,index)=>{
+        const selected = document.querySelector(`input[name=q${index}]:checked`);
+        const container = document.getElementById('q'+index);
+        container.classList.remove('wrong','correct');
+        if(selected){
+          if(selected.value === item.correct){
+            score++;
+            container.classList.add('correct');
+          } else {
+            container.classList.add('wrong');
+            wrongs.push({num:index+1, question:item.q, given:selected.value, givenText: item[selected.value], correctText: item[item.correct]});
+          }
+        } else {
+          container.classList.add('wrong');
+          wrongs.push({num:index+1, question:item.q, given:null, givenText: 'Жооп берилген жок', correctText: item[item.correct]});
+        }
+      });
+
+      const resDiv = document.getElementById('result');
+      resDiv.classList.remove('hidden');
+      let html = `<h2>Натыйжа: ${score} / ${qa.length}</h2>`;
+      if(wrongs.length===0){
+        html += '<p>Бардык жооптор туура! Куттуктайм 🎉</p>';
+      } else {
+        html += `<p>Туура эмес жооптор: ${wrongs.length}</p>`;
+        html += '<ol>';
+        wrongs.forEach(w=>{
+          html += `<li><strong>${w.num}. ${w.question}</strong><br>Сиз: ${w.givenText}<br>Туура жооп: ${w.correctText}</li>`;
+        });
+        html += '</ol>';
+      }
+
+      html += '<p><button id="showAnswers">Туура жоопторду көрсөтүү</button></p>';
+      resDiv.innerHTML = html;
+
+      document.getElementById('showAnswers').addEventListener('click', ()=>{
+        // бардык суроолордун туура варианттарын белгилөө
+        qa.forEach((item,index)=>{
+          const radios = document.getElementsByName('q'+index);
+          radios.forEach(r=>{
+            if(r.value === item.correct) r.parentElement.style.fontWeight = '700';
+          });
+        });
+      });
+
+      // Скролл натыйжага
+      resDiv.scrollIntoView({behavior:'smooth'});
+    });
+
+    document.getElementById('restart').addEventListener('click', ()=>{
+      // Форманы тазалоо
+      document.getElementById('quiz').reset();
+      document.getElementById('result').classList.add('hidden');
+      qa.forEach((_,index)=>{
+        const container = document.getElementById('q'+index);
+        container.classList.remove('wrong','correct');
+        // алып салуу белгилерин
+        const labels = container.querySelectorAll('label');
+        labels.forEach(l=> l.style.fontWeight = 'normal');
+      });
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  </script>
+</body>
+</html>
